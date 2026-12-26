@@ -112,11 +112,22 @@ body {
 .stat-label { font-size: 10px; letter-spacing: 2px; color: var(--text-dim); }
 .stat-value { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-#badges { display: flex; gap: 6px; margin-top: 8px; }
+/* badges are absolute over reserved padding: HUD text changes (combo counts,
+   score digits) must never resize panels — and with them, the board */
+.stats { position: relative; padding-bottom: 34px; }
+#badges {
+  display: flex;
+  gap: 6px;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+}
 
 .badge {
   font-size: 9px;
   letter-spacing: 1.5px;
+  white-space: nowrap;
   padding: 3px 7px;
   border-radius: 20px;
   border: 1px solid var(--panel-border);
@@ -542,6 +553,7 @@ body.touch .side { flex-direction: row; width: auto; gap: 10px; align-items: str
 body.touch .side:first-of-type { grid-area: left; }
 body.touch .side:last-of-type { grid-area: right; }
 body.touch .side .panel { display: flex; flex-direction: column; justify-content: center; }
+body.touch .stats { width: 150px; } /* fixed width: score/combo text can't nudge columns */
 body.touch #next-canvas { height: 84px; width: auto; }
 body.touch #hold-canvas { height: 64px; width: auto; }
 
