@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TETRIS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a10">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' fill='%2300d9e5'/%3E%3Crect x='17' y='2' width='13' height='13' fill='%239d4edd'/%3E%3Crect x='2' y='17' width='13' height='13' fill='%23f5c518'/%3E%3Crect x='17' y='17' width='13' height='13' fill='%23ef8a17'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <h1 id="title">TETRIS</h1>
+      <div id="pad-status" title="Xbox controller status">
+        <span id="pad-dot"></span><span id="pad-label">no controller</span>
+      </div>
+    </header>
+
+    <main id="layout">
+      <aside class="side">
+        <section class="panel">
+          <h2>HOLD</h2>
+          <canvas id="hold-canvas" width="126" height="100"></canvas>
+        </section>
+        <section class="panel stats">
+          <div class="stat"><span class="stat-label">SCORE</span><span id="score" class="stat-value">0</span></div>
+          <div class="stat"><span class="stat-label">HIGH</span><span id="highscore" class="stat-value">0</span></div>
+          <div class="stat"><span class="stat-label">LEVEL</span><span id="level" class="stat-value">1</span></div>
+          <div class="stat"><span class="stat-label">LINES</span><span id="lines" class="stat-value">0</span></div>
+          <div id="badges">
+            <span id="b2b-badge" class="badge">B2B</span>
+            <span id="combo-badge" class="badge">COMBO</span>
+          </div>
+        </section>
+      </aside>
+
+      <div id="board-wrap">
+        <canvas id="board" width="320" height="640"></canvas>
+
+        <!-- ============ MENU ============ -->
+        <div id="overlay-menu" class="overlay visible">
+          <h2 class="big-title">TETRIS</h2>
+          <p class="high-line">HIGH SCORE&nbsp; <b id="menu-high">0</b></p>
+          <p class="start-line pulse">PRESS ENTER OR <span class="key-hint">A</span> TO START</p>
+          <div class="controls-table">
+            <div class="ct-col">
+              <h3>KEYBOARD</h3>
+              <ul>
+                <li><b>← →</b> move</li>
+                <li><b>↓</b> soft drop</li>
+                <li><b>↑ / X</b> rotate</li>
+                <li><b>Z</b> rotate ccw</li>
+                <li><b>Space</b> hard drop</li>
+                <li><b>C</b> hold</li>
+                <li><b>P / Esc</b> pause</li>
+                <li><b>R</b> restart · <b>M</b> sound</li>
+              </ul>
+            </div>
+            <div class="ct-col">
+              <h3>XBOX CONTROLLER</h3>
+              <ul>
+                <li><b>D-pad / stick</b> move · soft drop</li>
+                <li><b>A</b> hard drop</li>
+                <li><b>B</b> rotate · <b>Y</b> rotate ccw</li>
+                <li><b>X / LB</b> hold</li>
+                <li><b>Start</b> pause</li>
+                <li><b>Back</b> restart (paused / over)</li>
+                <li><b>RB / RT</b> hard drop · <b>LT</b> soft drop</li>
+              </ul>
+            </div>
+          </div>
+          <p class="hint-line">T — controller test</p>
+        </div>
+
+        <!-- ============ PAUSE ============ -->
+        <div id="overlay-pause" class="overlay">
+          <h2 class="mid-title">PAUSED</h2>
+          <ul class="pause-list">
+            <li><b>P / Esc / Start / A</b> — resume</li>
+            <li><b>R / Back</b> — restart</li>
+            <li><b>T</b> — controller test</li>
+            <li><b>M</b> — sound on/off</li>
+          </ul>
+        </div>
+
+        <!-- ============ GAME OVER ============ -->
+        <div id="overlay-gameover" class="overlay">
+          <h2 class="mid-title go-title">GAME OVER</h2>
+          <div class="go-stats">
+            <div><span>SCORE</span><b id="final-score">0</b></div>
+            <div><span>LINES</span><b id="final-lines">0</b></div>
+            <div><span>LEVEL</span><b id="final-level">1</b></div>
+          </div>
+          <p id="new-high" class="badge-gold">NEW HIGH SCORE!</p>
+          <p class="start-line pulse">ENTER / A — PLAY AGAIN · BACK — MENU</p>
+        </div>
+
+        <!-- ============ CONTROLLER TEST ============ -->
+        <div id="overlay-test" class="overlay overlay-wide">
+          <h2 class="mid-title">CONTROLLER TEST</h2>
+          <p id="pad-info" class="pad-info">No controller detected — keyboard works here too</p>
+          <div class="test-cols">
+            <div class="test-col">
+              <h3>GAMEPAD</h3>
+              <div class="dpad-grid">
+                <span></span><span class="chip" data-btn="12">▲</span><span></span>
+                <span class="chip" data-btn="14">◀</span><span class="chip-dummy"></span><span class="chip" data-btn="15">▶</span>
+                <span></span><span class="chip" data-btn="13">▼</span><span></span>
+              </div>
+              <div id="stick-zone"><div id="stick-dot"></div><span class="zone-label">LEFT STICK</span></div>
+              <div class="face-diamond">
+                <span class="chip face fy" data-btn="3">Y</span>
+                <div class="face-mid">
+                  <span class="chip face fx" data-btn="2">X</span>
+                  <span class="chip face fb" data-btn="1">B</span>
+                </div>
+                <span class="chip face fa" data-btn="0">A</span>
+              </div>
+              <div class="shoulder-row">
+                <span class="chip" data-btn="4">LB</span>
+                <span class="chip" data-btn="5">RB</span>
+              </div>
+              <div class="trig-row">
+                <span class="trig" data-btn="6"><span class="trig-fill"></span><em>LT</em></span>
+                <span class="trig" data-btn="7"><span class="trig-fill"></span><em>RT</em></span>
+              </div>
+              <div class="misc-row">
+                <span class="chip" data-btn="8">BACK</span>
+                <span class="chip" data-btn="9">START</span>
+                <span class="chip" data-btn="16">GUIDE</span>
+              </div>
+              <p class="test-note">Press A to test rumble</p>
+            </div>
+            <div class="test-col">
+              <h3>KEYBOARD</h3>
+              <div class="keys-grid">
+                <span class="keycap" data-key="Escape">ESC</span>
+                <span class="keycap" data-key="KeyZ">Z</span>
+                <span class="keycap" data-key="ArrowUp">↑</span>
+                <span class="keycap" data-key="KeyX">X</span>
+                <span></span><span></span>
+                <span class="keycap" data-key="ArrowLeft">←</span>
+                <span class="keycap" data-key="ArrowDown">↓</span>
+                <span class="keycap" data-key="ArrowRight">→</span>
+                <span class="keycap" data-key="KeyC">C</span>
+                <span class="keycap wide" data-key="Space">SPACE</span>
+                <span class="keycap" data-key="KeyP">P</span>
+                <span class="keycap" data-key="KeyR">R</span>
+                <span class="keycap" data-key="KeyM">M</span>
+                <span class="keycap wide" data-key="Enter">ENTER</span>
+                <span class="keycap" data-key="KeyT">T</span>
+                <span class="keycap" data-key="KeyA">A</span>
+                <span class="keycap" data-key="KeyS">S</span>
+                <span class="keycap" data-key="KeyD">D</span>
+                <span class="keycap" data-key="KeyW">W</span>
+                <span class="keycap" data-key="ShiftLeft">L-SHIFT</span>
+                <span class="keycap" data-key="ShiftRight">R-SHIFT</span>
+              </div>
+            </div>
+          </div>
+          <p class="test-exit">Esc / T / Start / Back — back to menu</p>
+        </div>
+      </div>
+
+      <aside class="side">
+        <section class="panel">
+          <h2>NEXT</h2>
+          <canvas id="next-canvas" width="126" height="420"></canvas>
+        </section>
+      </aside>
+    </main>
+
+    <footer id="footer">
+      ← → move · ↓ soft · ↑/X rotate · Z ccw · SPACE hard drop · C hold · P pause · R restart · M sound: <b id="mute-state">on</b> · T controller test
+    </footer>
+
+    <!-- touch control bar (shown on touch devices or with ?touch=1) -->
+    <button id="touch-pause" class="tc-btn" data-act="pause" aria-label="Pause">⏸</button>
+    <div id="touch-controls">
+      <div class="tc-group">
+        <button class="tc-btn" data-act="left" aria-label="Move left">◀</button>
+        <button class="tc-btn" data-act="right" aria-label="Move right">▶</button>
+      </div>
+      <div class="tc-group">
+        <button class="tc-btn" data-act="rotCCW" aria-label="Rotate counter-clockwise">⟲</button>
+        <button class="tc-btn" data-act="rotCW" aria-label="Rotate clockwise">⟳</button>
+      </div>
+      <div class="tc-group">
+        <button class="tc-btn wide" data-act="hold" aria-label="Hold piece">HOLD</button>
+        <button class="tc-btn wide" data-act="soft" aria-label="Soft drop">SOFT</button>
+        <button class="tc-btn drop" data-act="drop" aria-label="Hard drop">DROP</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // PWA: register the offline service worker (https or localhost only).
+    if ('serviceWorker' in navigator &&
+        (location.protocol === 'https:' ||
+         ['localhost', '127.0.0.1'].includes(location.hostname))) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

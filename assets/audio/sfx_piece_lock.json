@@ -1,0 +1,24 @@
+{
+  "kind": "sfx",
+  "wav": "sfx_piece_lock.wav",
+  "ogg": "sfx_piece_lock.ogg",
+  "prompt": "wooden box dropped onto a wooden floor, hollow impact thud",
+  "requested_duration_seconds": 2.0,
+  "seed": 1154862035,
+  "sample_rate": 44100,
+  "channels": 2,
+  "duration_seconds": 2.0,
+  "model": "Stable Audio 3 Small-SFX (stabilityai/stable-audio-3-small-sfx)",
+  "model_revisions": {
+    "stabilityai/stable-audio-3-small-sfx": "05ca3857881c94a2b84026b1111c537d78f5f9f0"
+  },
+  "license": {
+    "name": "Stability AI Community License Agreement (Last Updated July 5, 2024)",
+    "url": "https://stability.ai/community-license-agreement",
+    "notes": "Commercial use allowed while annual revenue (you plus affiliates) is under US$1,000,000 and you are registered with Stability AI. You own the outputs. Outputs may not be used to create or improve a foundational generative AI model. The bundled T5Gemma text encoder is also subject to the Gemma Terms of Use (https://ai.google.dev/gemma/terms)."
+  },
+  "generated_at": "2026-12-25T19:10:40",
+  "generator": "audio MCP server 1.0 (C:\\Local_AI_Tools\\audio)",
+  "trim_start_s": 0.205,
+  "trim_note": "Leading silence trimmed (onset latency fix, lessons.md #81); tail kept."
+}

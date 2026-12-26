@@ -1,0 +1,11 @@
+{
+  "file": "music_korobeiniki.ogg",
+  "title": "Korobeiniki — electronic arrangement (Tetris Theme A)",
+  "duration_s": 148.7,
+  "bpm": 130,
+  "loop": "seamless — the outro decays into the intro's Am arpeggio",
+  "source": "Original synthesis. Melody: traditional Russian folk song 'Korobeiniki' (public domain, 1861); the 24-bar tune and its E7-Am cadences were cross-checked against several published public-domain transcriptions. Arrangement, synthesis and drums are original: tools/music/make_music.py (numpy, band-limited additive oscillators, synthesized drums), generated 2026-12-25.",
+  "model": "none — deterministic Python synthesis (no generative AI, no samples, no downloads)",
+  "license": "Melody public domain; arrangement owned by Studio Life's Puzzle Studios. Free to use in your games. Do not feed into generative tools.",
+  "raw_wav": "tools/music/korobeiniki_raw.wav"
+}

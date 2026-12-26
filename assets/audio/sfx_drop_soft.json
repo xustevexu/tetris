@@ -1,0 +1,10 @@
+{
+  "file": "sfx_drop_soft.ogg",
+  "title": "Soft piece-drop knock (Tetris hard drop / land)",
+  "duration_s": 0.4,
+  "source": "Original sound design, synthesized 2026-12-26 by tools/music/make_soft_drop.py (numpy): low sine body 150->85 Hz with 70 ms decay, quiet triangle 'tock' ~220 Hz for wooden knock, 4 ms one-pole-lowpassed noise tick for contact, 4 ms attack, peak normalized to 0.45 (-6.9 dB). Made because the Stable Audio SFX model only produces aggressive impacts and quiet prompts collapse into saturated noise.",
+  "model": "none — deterministic Python synthesis (no generative AI, no samples)",
+  "license": "Original work of Studio Life's Puzzle Studios. Free to use in your games. Do not feed into generative tools.",
+  "raw_wav": "tools/music/sfx_drop_soft.wav",
+  "replaces": "sfx_hard_drop.ogg as the in-game drop sound (kept on disk as the strong source tier)"
+}
