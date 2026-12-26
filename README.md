@@ -15,6 +15,8 @@ node server.mjs      # then open http://127.0.0.1:8741/
 
 A local server is required — ES modules don't load from `file://`.
 
+**Live (install on your phone):** <https://xustevexu.github.io/tetris/>
+
 ## Controls
 
 | Action | Keyboard | Xbox controller |
