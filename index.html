@@ -20,7 +20,7 @@
 
     <main id="layout">
       <aside class="side">
-        <section class="panel">
+        <section class="panel hold-panel">
           <h2>HOLD</h2>
           <canvas id="hold-canvas" width="126" height="100"></canvas>
         </section>
@@ -176,21 +176,15 @@
       ← → move · ↓ soft · ↑/X rotate · Z ccw · SPACE hard drop · C hold · P pause · R restart · M sound: <b id="mute-state">on</b> · T controller test
     </footer>
 
-    <!-- touch control bar (shown on touch devices or with ?touch=1) -->
-    <button id="touch-pause" class="tc-btn" data-act="pause" aria-label="Pause">⏸</button>
-    <div id="touch-controls">
-      <div class="tc-group">
-        <button class="tc-btn" data-act="left" aria-label="Move left">◀</button>
-        <button class="tc-btn" data-act="right" aria-label="Move right">▶</button>
-      </div>
-      <div class="tc-group">
-        <button class="tc-btn" data-act="rotCCW" aria-label="Rotate counter-clockwise">⟲</button>
-        <button class="tc-btn" data-act="rotCW" aria-label="Rotate clockwise">⟳</button>
-      </div>
-      <div class="tc-group">
-        <button class="tc-btn wide" data-act="hold" aria-label="Hold piece">HOLD</button>
-        <button class="tc-btn wide" data-act="soft" aria-label="Soft drop">SOFT</button>
-        <button class="tc-btn drop" data-act="drop" aria-label="Hard drop">DROP</button>
+    <!-- touch UI: one hamburger button; the play area itself is gesture-driven -->
+    <button id="touch-menu" aria-label="Open menu">☰</button>
+    <div id="touch-menu-overlay">
+      <div class="tm-card">
+        <button class="tm-btn" data-act="primary" id="tm-primary">Resume</button>
+        <button class="tm-btn" data-act="restart">Restart</button>
+        <button class="tm-btn" data-act="mute" id="tm-mute">Sound: on</button>
+        <button class="tm-btn" data-act="menu">Main menu</button>
+        <button class="tm-btn" data-act="test">Controller test</button>
       </div>
     </div>
   </div>

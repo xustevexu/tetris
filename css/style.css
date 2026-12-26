@@ -430,97 +430,120 @@ body {
 
 #footer b { color: var(--text); }
 
-/* ---------- touch controls ---------- */
-#touch-controls { display: none; }
-
-body.touch #touch-controls {
-  display: flex;
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  z-index: 40;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, rgba(8, 8, 15, 0.96), rgba(8, 8, 15, 0.78));
-  backdrop-filter: blur(6px);
+/* ---------- touch UI: gestures + hamburger menu (no on-screen buttons) ---------- */
+body.touch { overflow: hidden; overscroll-behavior: none; }
+body.touch #app {
+  height: 100dvh;
+  min-height: 0;
+  padding-bottom: 10px;
   touch-action: none;
 }
-
-body.touch #app { padding-bottom: 86px; }
 body.touch #footer { display: none; }
-body.touch { overflow: hidden; }
+body.touch #pad-status { display: none; }
+body.touch .controls-table { display: none; }
 
-#touch-pause { display: none; }
-body.touch #touch-pause {
-  display: flex;
+#touch-menu {
+  display: none;
   position: fixed;
-  top: calc(10px + env(safe-area-inset-top));
+  top: calc(8px + env(safe-area-inset-top));
   right: 10px;
   z-index: 40;
-  min-width: 44px;
   width: 44px;
   height: 44px;
-  padding: 0;
-  font-size: 16px;
-}
-
-.tc-group { display: flex; gap: 6px; }
-
-.tc-btn {
-  min-width: 46px;
-  height: 50px;
-  padding: 0 8px;
   border: 1px solid #3a3a52;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.06);
   color: #cfcfe4;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
   font-family: inherit;
-  touch-action: none;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+body.touch #touch-menu { display: block; }
 
-.tc-btn.wide { min-width: 52px; font-size: 10px; letter-spacing: 1px; }
-.tc-btn.drop {
-  min-width: 64px;
-  background: rgba(0, 217, 229, 0.16);
-  border-color: #00d9e5;
-  color: #7ee7ef;
-  font-size: 12px;
+#touch-menu-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 5, 10, 0.7);
+  backdrop-filter: blur(4px);
+}
+#touch-menu-overlay.open { display: flex; }
+
+.tm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(320px, 86vw);
+  padding: 14px;
+  border: 1px solid #3a3a52;
+  border-radius: 16px;
+  background: #12121c;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+.tm-btn {
+  padding: 12px 10px;
+  border: 1px solid #3a3a52;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cfcfe4;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  font-family: inherit;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tm-btn:active { background: #3b6ef5; border-color: #6d92ff; color: #fff; }
+
+/* the hold panel doubles as a tap target for swapping the held piece */
+body.touch .hold-panel { cursor: pointer; }
+body.touch .hold-panel::after {
+  content: 'TAP TO SWAP';
+  display: block;
+  margin-top: 5px;
+  font-size: 9px;
   letter-spacing: 1px;
+  color: var(--text-dim);
+  text-align: center;
 }
 
-.tc-btn.on {
-  background: #3b6ef5;
-  border-color: #6d92ff;
-  color: #fff;
+/* phone layout: everything on ONE screen — board takes the free space,
+   both panel groups share a single row under it (grid, not stacked flex) */
+body.touch #layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    "board board"
+    "left  right";
+  justify-content: center;
+  gap: 10px;
 }
-
-/* the top-right pause button would sit on the controller status chip */
-body.touch #pad-status { display: none; }
-
-/* narrow phones: compact the bar so all 7 buttons fit 360px and under */
-@media (max-width: 400px) {
-  .tc-btn { min-width: 42px; height: 48px; padding: 0 6px; font-size: 16px; }
-  .tc-btn.wide { min-width: 44px; font-size: 9px; }
-  .tc-btn.drop { min-width: 54px; font-size: 10px; }
-  .tc-group { gap: 4px; }
-  body.touch #touch-controls { gap: 6px; padding-left: 8px; padding-right: 8px; }
+body.touch #board-wrap {
+  grid-area: board;
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  align-self: stretch; /* without this the item keeps its content height and overflows the 1fr row */
 }
-
-/* phone layout: board first, compact panel row under it */
-body.touch #layout { flex-direction: column; align-items: center; gap: 10px; }
+body.touch #board { height: 100%; width: auto; }
 body.touch .side { flex-direction: row; width: auto; gap: 10px; align-items: stretch; }
+body.touch .side:first-of-type { grid-area: left; }
+body.touch .side:last-of-type { grid-area: right; }
 body.touch .side .panel { display: flex; flex-direction: column; justify-content: center; }
-body.touch #board { height: min(640px, calc(100vh - 330px)); }
 body.touch #next-canvas { height: 84px; width: auto; }
 body.touch #hold-canvas { height: 64px; width: auto; }
-body.touch #board-wrap { order: -1; }
-body.touch .side:last-of-type { order: 0; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 760px) {

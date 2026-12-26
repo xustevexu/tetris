@@ -247,6 +247,9 @@ class Game {
     if (actions.rotateCW) this.tryRotate(1);
     if (actions.rotateCCW) this.tryRotate(-1);
     if (actions.hold) this.doHold();
+    // touch drag moves: discrete steps, one per cell of finger travel
+    if (actions.moveLeft) this.tryMove(-1, true);
+    if (actions.moveRight) this.tryMove(1, true);
     if (!this.current) return; // hold/hard-drop may have ended the piece
 
     // ---- horizontal movement with DAS ----
@@ -304,45 +307,133 @@ class Game {
 const input = new Input();
 const audio = new AudioEngine();
 
-// ---- touch controls: on-screen bar for phones/tablets ----
-const TOUCH_EDGE_ACTIONS = {
-  rotCW: 'rotateCW', rotCCW: 'rotateCCW', drop: 'hardDrop', hold: 'hold', pause: 'pause',
-};
-function bindTouchControls() {
-  const bar = document.getElementById('touch-controls');
-  if (!bar) return;
-  for (const btn of document.querySelectorAll('#touch-controls .tc-btn, #touch-pause')) {
-    const act = btn.dataset.act;
-    const isEdge = act in TOUCH_EDGE_ACTIONS;
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      try { btn.setPointerCapture(e.pointerId); } catch (_) { /* ok */ }
-      if (isEdge) input.touchEdges.push(TOUCH_EDGE_ACTIONS[act]);
-      else input.touchHeld[act] = true;
-      btn.classList.add('on');
-      audio.ensure();
-    });
-    const release = (e) => {
-      if (e.cancelable) e.preventDefault();
-      if (!isEdge) input.touchHeld[act] = false;
-      btn.classList.remove('on');
-    };
-    btn.addEventListener('pointerup', release);
-    btn.addEventListener('pointercancel', release);
-    btn.addEventListener('lostpointercapture', release);
-    btn.addEventListener('contextmenu', (e) => e.preventDefault());
-  }
-}
-bindTouchControls();
-
-// Show the touch bar on touch devices, or on demand with ?touch=1.
+// Show the touch UI on touch devices, or on demand with ?touch=1.
 const forceTouch = new URLSearchParams(location.search).has('touch');
 const coarsePointer = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
 if (forceTouch || coarsePointer || navigator.maxTouchPoints > 0) {
   document.body.classList.add('touch');
   const startLine = document.querySelector('#overlay-menu .start-line');
-  if (startLine) startLine.innerHTML = 'TAP <span class="key-hint">DROP</span> TO START';
+  if (startLine) startLine.innerHTML = 'TAP TO START';
 }
+
+// ---- touch UI: the whole screen is the controller ----
+// Gestures: drag/swipe left-right = move (1 cell per step), swipe up = rotate,
+// swipe down = hard drop. Tap the hold panel = swap the held piece. Tap
+// elsewhere = confirm (starts / resumes / restarts). The ☰ button opens the
+// menu (restart, sound, main menu, controller test) — the only on-screen button.
+const TOUCH_STEP_PX = 30;    // horizontal px of finger travel per 1-cell move
+const TOUCH_SWIPE_PX = 48;   // vertical px that counts as an up/down swipe
+const TOUCH_TAP_PX = 12;     // total travel below this = tap
+const TOUCH_TAP_MS = 260;    // press time below this = tap
+
+function bindTouchUI() {
+  const menuBtn = document.getElementById('touch-menu');
+  const menuOverlay = document.getElementById('touch-menu-overlay');
+  const primaryBtn = document.getElementById('tm-primary');
+  const muteBtn = document.getElementById('tm-mute');
+
+  const openMenu = () => {
+    if (state === STATE.PLAYING) pauseGame();   // opening the menu pauses play
+    primaryBtn.textContent =
+      state === STATE.MENU ? 'Start game' :
+      state === STATE.GAMEOVER ? 'Play again' :
+      state === STATE.TESTING ? 'Back to menu' : 'Resume';
+    muteBtn.textContent = 'Sound: ' + (audio.muted ? 'off' : 'on');
+    menuOverlay.classList.add('open');
+  };
+  const closeMenu = () => menuOverlay.classList.remove('open');
+
+  menuBtn.addEventListener('click', () => {
+    if (menuOverlay.classList.contains('open')) closeMenu();
+    else openMenu();
+  });
+  // tapping the dimmed backdrop dismisses the menu
+  menuOverlay.addEventListener('pointerdown', (e) => {
+    if (e.target === menuOverlay) closeMenu();
+  });
+
+  for (const btn of menuOverlay.querySelectorAll('.tm-btn')) {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.act;
+      if (act !== 'mute') closeMenu();  // mute stays open so the label flip is visible
+      if (act === 'primary') {
+        if (state === STATE.MENU || state === STATE.GAMEOVER) startGame();
+        else if (state === STATE.TESTING) setState(STATE.MENU);
+        else resumeGame();
+      } else if (act === 'restart') startGame();
+      else if (act === 'mute') {
+        const m = audio.toggleMute();
+        muteBtn.textContent = 'Sound: ' + (m ? 'off' : 'on');
+        const ms = document.getElementById('mute-state');
+        if (ms) ms.textContent = m ? 'off' : 'on';
+      } else if (act === 'menu') setState(STATE.MENU);
+      else if (act === 'test') setState(STATE.TESTING);
+    });
+  }
+
+  if (!document.body.classList.contains('touch')) return; // gestures are touch-only
+
+  // hold panel = tap target for swapping the held piece
+  const holdPanel = document.querySelector('.hold-panel');
+  if (holdPanel) {
+    holdPanel.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      input.touchEdges.push('hold');
+      audio.ensure();
+    });
+  }
+
+  // gesture layer: window-wide, ignoring buttons / open menu / hold panel
+  const g = { id: null, x0: 0, y0: 0, t0: 0, stepX: 0, vert: false, moved: 0 };
+  const ignored = (t) => t.closest && t.closest('button, #touch-menu-overlay, .hold-panel');
+
+  window.addEventListener('pointerdown', (e) => {
+    if (g.id !== null || ignored(e.target)) return;
+    g.id = e.pointerId;
+    g.x0 = e.clientX; g.y0 = e.clientY;
+    g.t0 = performance.now();
+    g.stepX = e.clientX; g.vert = false; g.moved = 0;
+    audio.ensure();
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x0;
+    const dy = e.clientY - g.y0;
+    g.moved = Math.max(g.moved, Math.hypot(dx, dy));
+    if (g.vert) return;
+    // a clear vertical swipe wins the gesture
+    if (Math.abs(dy) >= TOUCH_SWIPE_PX && Math.abs(dy) > Math.abs(dx) * 1.2) {
+      g.vert = true;
+      input.touchEdges.push(dy < 0 ? 'rotateCW' : 'hardDrop');
+      return;
+    }
+    // horizontal drag: one move edge per cell-width of finger travel
+    let d = e.clientX - g.stepX;
+    while (Math.abs(d) >= TOUCH_STEP_PX) {
+      const dir = d > 0 ? 1 : -1;
+      input.touchEdges.push(dir > 0 ? 'moveRight' : 'moveLeft');
+      g.stepX += dir * TOUCH_STEP_PX;
+      d = e.clientX - g.stepX;
+    }
+  });
+
+  const endGesture = (e) => {
+    if (e.pointerId !== g.id) return;
+    const dt = performance.now() - g.t0;
+    if (!g.vert && g.moved < TOUCH_TAP_PX && dt < TOUCH_TAP_MS) {
+      closeMenu();  // a tap outside the menu also dismisses it
+      input.touchEdges.push('confirm');
+    }
+    g.id = null;
+  };
+  window.addEventListener('pointerup', endGesture);
+  window.addEventListener('pointercancel', (e) => {
+    if (e.pointerId === g.id) g.id = null;
+  });
+}
+bindTouchUI();
 
 const $ = (id) => document.getElementById(id);
 const boardCanvas = $('board');

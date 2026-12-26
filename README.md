@@ -35,10 +35,17 @@ The game auto-pauses when the window loses focus.
 
 ### Touch
 
-On phones/tablets an on-screen control bar appears automatically (add `?touch=1`
-to the URL to force it on any device): **◀ ▶** move · **⟲ ⟳** rotate ·
-**HOLD** · **SOFT** · **DROP**, plus a pause button top-right. One job per
-button — no dual-purpose controls.
+On phones/tablets the whole screen is the controller (add `?touch=1` to the URL
+to force it on any device). No on-screen buttons except one ☰ menu:
+
+- **drag / swipe left-right** — move
+- **swipe up** — rotate
+- **swipe down** — hard drop
+- **tap the HOLD panel** — swap the held piece
+- **tap anywhere** — start / resume / restart
+- **☰ top-right** — menu: restart, sound, main menu, controller test
+
+Everything fits on one screen — the board resizes to the free space.
 
 ## Features
 

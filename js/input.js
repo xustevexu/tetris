@@ -200,6 +200,7 @@ export class Input {
     const result = {
       moveDir, softDrop,
       rotateCW: false, rotateCCW: false, hardDrop: false, hold: false,
+      moveLeft: false, moveRight: false,
       pause: false, confirm: false, back: false, restart: false, mute: false, test: false,
       anyInput: edges.length > 0 || moveDir !== 0 || softDrop || this.heldKeys.size > 0,
     };
