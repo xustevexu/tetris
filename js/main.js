@@ -439,8 +439,9 @@ function handleMeta(a) {
   }
   switch (state) {
     case STATE.MENU:
-      // Enter, A, or Start all begin the game.
-      if (a.confirm || a.hardDrop || a.pause) startGame();
+      // Enter or A begin the game. Pause is NOT a start button — the
+      // touch ⏸ must not launch the game from the menu.
+      if (a.confirm || a.hardDrop) startGame();
       else if (a.test) setState(STATE.TESTING);
       break;
     case STATE.PLAYING:
